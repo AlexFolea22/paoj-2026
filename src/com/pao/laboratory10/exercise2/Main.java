@@ -1,9 +1,18 @@
 package com.pao.laboratory10.exercise2;
 
-import com.pao.laboratory10.exercise1.Tranzactie;
 import com.pao.laboratory10.exercise1.TipTranzactie;
+import com.pao.laboratory10.exercise1.Tranzactie;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.ConcurrentModificationException;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Scanner;
+import java.util.Set;
+import java.util.TreeMap;
 
 public class Main {
     public static void main(String[] args) {
@@ -37,6 +46,126 @@ public class Main {
         // Format linie tranzacție: [id] data tip: suma RON
         //   Ex: [1] 2024-01-15 CREDIT: 1500.00 RON
 
-        System.out.println("TODO: implementează exercițiul 2");
+        Scanner scanner = new Scanner(System.in);
+        List<Tranzactie> tranzactii = new ArrayList<>();
+
+        if (!scanner.hasNextInt()) {
+            return;
+        }
+
+        int n = scanner.nextInt();
+        for (int i = 0; i < n; i++) {
+            tranzactii.add(citesteTranzactie(scanner));
+        }
+
+        while (scanner.hasNext()) {
+            String comanda = scanner.next();
+
+            switch (comanda) {
+                case "UNIQUE_IDS":
+                    afiseazaIduriUnice(tranzactii);
+                    break;
+                case "MONTHLY_REPORT":
+                    afiseazaRaportLunar(tranzactii);
+                    break;
+                case "TOP":
+                    afiseazaTop(tranzactii, scanner.nextInt());
+                    break;
+                case "SORT_ASC":
+                    Collections.sort(tranzactii, Comparator.comparingDouble(Tranzactie::getSuma));
+                    afiseazaTranzactii(tranzactii);
+                    break;
+                case "SORT_DESC":
+                    Collections.sort(tranzactii, Comparator.comparingDouble(Tranzactie::getSuma).reversed());
+                    afiseazaTranzactii(tranzactii);
+                    break;
+                case "REVERSE":
+                    Collections.reverse(tranzactii);
+                    afiseazaTranzactii(tranzactii);
+                    break;
+                case "MIN_MAX":
+                    afiseazaMinMax(tranzactii);
+                    break;
+                case "CME_DEMO":
+                    demonstreazaConcurrentModification(tranzactii);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private static Tranzactie citesteTranzactie(Scanner scanner) {
+        int id = Integer.parseInt(scanner.next());
+        double suma = Double.parseDouble(scanner.next());
+        String data = scanner.next();
+        TipTranzactie tip = TipTranzactie.valueOf(scanner.next());
+
+        return new Tranzactie(id, suma, data, tip);
+    }
+
+    private static void afiseazaIduriUnice(List<Tranzactie> tranzactii) {
+        Set<Integer> iduriUnice = new LinkedHashSet<>();
+
+        for (Tranzactie tranzactie : tranzactii) {
+            iduriUnice.add(tranzactie.getId());
+        }
+
+        System.out.println("IDs unice (" + iduriUnice.size() + "): " + iduriUnice);
+    }
+
+    private static void afiseazaRaportLunar(List<Tranzactie> tranzactii) {
+        TreeMap<String, double[]> raport = new TreeMap<>();
+
+        for (Tranzactie tranzactie : tranzactii) {
+            String luna = tranzactie.getData().substring(0, 7);
+            double[] sume = raport.computeIfAbsent(luna, cheie -> new double[2]);
+
+            if (tranzactie.getTip() == TipTranzactie.CREDIT) {
+                sume[0] += tranzactie.getSuma();
+            } else {
+                sume[1] += tranzactie.getSuma();
+            }
+        }
+
+        for (String luna : raport.keySet()) {
+            double[] sume = raport.get(luna);
+            System.out.printf(Locale.US, "%s: CREDIT %.2f RON, DEBIT %.2f RON%n",
+                    luna, sume[0], sume[1]);
+        }
+    }
+
+    private static void afiseazaTop(List<Tranzactie> tranzactii, int n) {
+        List<Tranzactie> copie = new ArrayList<>(tranzactii);
+        Collections.sort(copie, Comparator.comparingDouble(Tranzactie::getSuma).reversed());
+
+        System.out.println("Top " + n + ":");
+        afiseazaTranzactii(copie.subList(0, Math.min(n, copie.size())));
+    }
+
+    private static void afiseazaMinMax(List<Tranzactie> tranzactii) {
+        if (tranzactii.isEmpty()) {
+            return;
+        }
+
+        Comparator<Tranzactie> comparatorSuma = Comparator.comparingDouble(Tranzactie::getSuma);
+        System.out.println("MIN: " + Collections.min(tranzactii, comparatorSuma));
+        System.out.println("MAX: " + Collections.max(tranzactii, comparatorSuma));
+    }
+
+    private static void demonstreazaConcurrentModification(List<Tranzactie> tranzactii) {
+        try {
+            for (Tranzactie tranzactie : tranzactii) {
+                tranzactii.remove(tranzactie);
+            }
+        } catch (ConcurrentModificationException e) {
+            System.out.println("ConcurrentModificationException prins: modificare in iteratie detectata.");
+        }
+    }
+
+    private static void afiseazaTranzactii(List<Tranzactie> tranzactii) {
+        for (Tranzactie tranzactie : tranzactii) {
+            System.out.println(tranzactie);
+        }
     }
 }
