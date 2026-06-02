@@ -11,6 +11,9 @@ output/
 *.bin
 *.ser
 
+# SQLite database files (generated)
+*.db
+
 # for tests:
 *.diff
 
