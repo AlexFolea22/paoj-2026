@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS review;
 DROP TABLE IF EXISTS plata;
 DROP TABLE IF EXISTS linie_comanda;
 DROP TABLE IF EXISTS comanda;
+DROP TABLE IF EXISTS meniu;
 DROP TABLE IF EXISTS produs;
 DROP TABLE IF EXISTS restaurant;
 DROP TABLE IF EXISTS sofer;
@@ -38,13 +39,18 @@ CREATE TABLE restaurant (
 );
 
 CREATE TABLE produs (
-    id            INTEGER PRIMARY KEY,
+    id        INTEGER PRIMARY KEY,
+    nume      TEXT NOT NULL,
+    categorie TEXT,
+    pret      REAL NOT NULL
+);
+
+CREATE TABLE meniu (
     restaurant_id INTEGER NOT NULL,
-    nume          TEXT NOT NULL,
-    categorie     TEXT,
-    pret          REAL NOT NULL,
-    stoc          INTEGER NOT NULL DEFAULT 0,
-    FOREIGN KEY (restaurant_id) REFERENCES restaurant(id)
+    produs_id     INTEGER NOT NULL,
+    PRIMARY KEY (restaurant_id, produs_id),
+    FOREIGN KEY (restaurant_id) REFERENCES restaurant(id),
+    FOREIGN KEY (produs_id)     REFERENCES produs(id)
 );
 
 CREATE TABLE comanda (
